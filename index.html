@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المجالس وآدابها - مدارس أدنوك</title>
+    <style>
+        /* ================= المتغيرات اللونية والهوية ================= */
+        :root {
+            --primary: #004D73; /* أزرق أدنوك الداكن */
+            --secondary: #00A3E0; /* أزرق فاتح */
+            --accent: #D4AF37; /* ذهبي إماراتي */
+            --bg-light: #F4F7F6;
+            --surface: rgba(255, 255, 255, 0.95);
+            --text-dark: #2C3E50;
+            --text-gray: #596A7A;
+            --success: #27AE60;
+            --danger: #E74C3C;
+            --bronze: #CD7F32;
+            --silver: #95A5A6;
+            --gold: #F1C40F;
+        }
+
+        /* ================= الإعدادات الأساسية ================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { 
+            background-color: var(--bg-light); 
+            background-image: 
+                radial-gradient(var(--secondary) 1px, transparent 1px),
+                radial-gradient(var(--secondary) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            background-attachment: fixed;
+            color: var(--text-dark); 
+            line-height: 1.8; 
+            font-size: clamp(1.1rem, 1.5vw + 1rem, 1.3rem);
+            overflow-x: hidden;
+        }
+
+        /* ================= شريط التنقل العلوي ================= */
+        header { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            color: white; 
+            padding: 15px 5%; 
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px;
+            position: sticky; top: 0; z-index: 100; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border-bottom: 4px solid var(--accent);
+        }
+        
+        .header-title { font-weight: 800; font-size: clamp(1.3rem, 2.5vw, 1.8rem); display: flex; align-items: center; gap: 10px;}
+        .school-badge { font-size: 0.85rem; background: var(--accent); color: var(--primary); padding: 4px 12px; border-radius: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);}
+        
+        .controls { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; justify-content: center;}
+        .timer { background: white; color: var(--primary); padding: 6px 18px; border-radius: 25px; font-weight: bold; font-size: 1.2rem; box-shadow: inset 0 2px 5px rgba(0,0,0,0.1); border: 2px solid var(--accent);}
+        
+        .btn-toggle { background: transparent; border: 2px solid white; color: white; padding: 6px 18px; border-radius: 25px; cursor: pointer; transition: all 0.3s ease; font-weight: bold;}
+        .btn-toggle:hover, .btn-toggle.active { background: white; color: var(--danger); border-color: white;}
+
+        /* ================= شريط التقدم ================= */
+        .progress-container { width: 100%; height: 8px; background: #E0E0E0; }
+        .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* ================= الحاوية الرئيسية ================= */
+        main { width: 95%; max-width: 1100px; margin: 40px auto; min-height: 60vh; }
+
+        /* ================= الشاشات والتأثيرات ================= */
+        .screen { display: none; animation: slideUp 0.6s ease-out forwards; opacity: 0; transform: translateY(30px); }
+        .screen.active { display: block; }
+        
+        /* كلاس خاص للمحتوى الفرعي داخل الأنشطة (لحل مشكلة التداخل) */
+        .sub-content { display: none; animation: slideUp 0.4s ease-out forwards; margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 10px; border: 2px dashed #ccc; }
+        .sub-content.active { display: block; }
+
+        @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(212, 175, 55, 0); } 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); } }
+
+        /* ================= الشاشة الافتتاحية ================= */
+        .hero-section { text-align: center; padding: 40px 20px; background: var(--surface); border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); border-top: 8px solid var(--primary); position: relative; overflow: hidden;}
+        .hero-icon { font-size: clamp(4rem, 8vw, 6rem); margin-bottom: 20px; animation: slideUp 0.8s ease-out;}
+        .hero-title { font-size: clamp(2.5rem, 6vw, 4.5rem); color: var(--primary); margin-bottom: 15px; font-weight: 900;}
+
+        /* ================= البطاقات ================= */
+        h2 { color: var(--primary); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-size: clamp(1.5rem, 3vw, 2rem); border-bottom: 3px solid var(--accent); padding-bottom: 10px;}
+        .card { background: var(--surface); padding: 25px; border-radius: 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.06); margin-bottom: 25px; border-right: 6px solid var(--secondary); transition: transform 0.3s; }
+        .card:hover { transform: translateY(-3px); }
+
+        /* التنسيق القرآني والأحاديث */
+        .quran-box { background: #EAF4F4; border: 2px solid var(--success); padding: 25px; border-radius: 15px; text-align: center; margin-bottom: 25px; position: relative;}
+        .quran-text { color: #0F5132; font-size: clamp(1.6rem, 3vw, 2.2rem); font-family: 'Traditional Arabic', 'Amiri', serif; font-weight: bold; line-height: 1.8;}
+        .hadith-text { font-size: clamp(1.4rem, 2.5vw, 1.8rem); color: var(--primary); font-family: 'Traditional Arabic', 'Amiri', serif; border-right: 5px solid var(--accent); padding-right: 20px; margin: 15px 0; background: linear-gradient(90deg, #F8F9FA, transparent); padding-top:10px; padding-bottom:10px;}
+
+        /* شبكات العرض المتجاوبة */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+
+        /* مستويات التعلم (بلوم) */
+        .level-card { padding: 20px; border-radius: 12px; border: 3px solid; text-align: center; cursor: pointer; transition: all 0.3s; position: relative; background: white;}
+        .level-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 10px 20px rgba(0,0,0,0.1);}
+        .lvl-bronze { border-color: var(--bronze); color: #8A5A19;}
+        .lvl-silver { border-color: var(--silver); color: #4A5568;}
+        .lvl-gold { border-color: var(--gold); color: #B8860B;}
+
+        /* ================= الأزرار والتفاعل ================= */
+        .nav-buttons { display: flex; justify-content: space-between; align-items: center; padding: 0 5% 40px 5%; max-width: 1100px; margin: auto; gap: 15px; flex-wrap: wrap;}
+        
+        .btn { padding: 15px 35px; border: none; border-radius: 30px; cursor: pointer; font-size: 1.2rem; font-weight: bold; transition: all 0.3s; text-align: center; display: inline-flex; justify-content: center; align-items: center; gap: 10px;}
+        .btn-main { background: var(--primary); color: white; box-shadow: 0 5px 15px rgba(0, 77, 115, 0.3);}
+        .btn-main:hover { background: var(--secondary); transform: translateY(-2px); }
+        .btn-start { background: var(--accent); color: var(--primary); animation: pulseGlow 2s infinite; font-size: 1.4rem; padding: 15px 50px;}
+        .btn-start:hover { background: #E5C04A; color: #000; animation: none; transform: scale(1.05);}
+        
+        .option-btn { background: white; border: 2px solid #DEE2E6; padding: 18px; border-radius: 12px; cursor: pointer; text-align: right; width: 100%; margin-bottom: 15px; font-size: 1.2rem; transition: 0.2s; font-weight: bold;}
+        .option-btn:hover { border-color: var(--secondary); background: #F0F8FF; padding-right: 25px;}
+        .option-btn.correct { background: #D1E7DD; border-color: var(--success); color: #0F5132; }
+        .option-btn.wrong { background: #F8D7DA; border-color: var(--danger); color: #842029; }
+
+        /* ================= وضع المعلم ================= */
+        .teacher-note { display: none; background: #FFF3CD; color: #856404; border: 2px dashed #FFEEBA; padding: 20px; border-radius: 12px; margin-top: 20px; font-size: 1.1rem; font-weight: bold;}
+        body.teacher-mode .teacher-note { display: block; animation: slideUp 0.3s; }
+        .teacher-note::before { content: '👨‍🏫 الدليل الإرشادي للمعلم: '; font-size: 1.2rem; color: #856404; display: block; margin-bottom: 10px;}
+
+        /* ================= النوافذ المنبثقة ================= */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,30,60,0.7); z-index: 999; backdrop-filter: blur(4px); }
+        .modal-overlay.active { display: flex; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 40px; border-radius: 20px; text-align: center; max-width: 550px; width: 90%; box-shadow: 0 20px 50px rgba(0,0,0,0.3); animation: slideUp 0.4s; border-top: 8px solid var(--accent);}
+
+        /* النماذج */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        th, td { border: 1px solid #E0E0E0; padding: 15px; text-align: center; }
+        th { background: var(--secondary); color: white; font-size: 1.2rem;}
+        textarea, input { width: 100%; padding: 15px; border: 2px solid #DEE2E6; border-radius: 10px; margin-top: 10px; font-size: 1.1rem; transition: 0.3s; }
+        textarea:focus, input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 10px rgba(0,77,115,0.1);}
+        textarea { resize: vertical; min-height: 100px; }
+
+        @media (max-width: 768px) {
+            .nav-buttons { flex-direction: column-reverse; gap: 20px;}
+            .btn { width: 100%; justify-content: center;}
+            .controls { width: 100%; justify-content: space-between;}
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">
+            <span>🇦🇪</span> الْمَجَالِسُ وَآدَابُهَا
+            <span class="school-badge">مدارس أدنوك - صف 7</span>
+        </div>
+        <div class="controls">
+            <div class="timer">⏱️ <span id="timeDisplay">45:00</span></div>
+            <button class="btn-toggle" id="modeBtn" onclick="toggleMode()">👨‍🎓 تبديل لوضع المعلم</button>
+        </div>
+    </header>
+    
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <main id="app">
+        <!-- المحتوى يولد بواسطة الجافاسكربت -->
+    </main>
+
+    <div class="nav-buttons">
+        <button class="btn btn-main" id="prevBtn" onclick="navigate(-1)" style="visibility: hidden;">⬅️ السابق</button>
+        <button class="btn btn-start" id="nextBtn" onclick="navigate(1)">ابدأ الحصة الأولى 🚀</button>
+    </div>
+
+    <!-- نافذة التغذية الراجعة -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <h2 id="modalTitle" style="justify-content:center; border:none; margin-bottom:10px;"></h2>
+            <div id="modalText" style="margin-bottom: 30px; font-size: 1.3rem; color: var(--text-gray); line-height: 1.8;"></div>
+            <button class="btn btn-main" style="width:100%;" onclick="closeModal()">متابعة التعلم</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. نظام الصوت الداخلي (Web Audio API)
+        // ==========================================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+                gainNode.gain.setValueAtTime(0.4, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now); osc.stop(now + 0.1);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.setValueAtTime(554.37, now + 0.1);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+            }
+        }
+
+        // ==========================================
+        // 2. محتوى الحصتين
+        // ==========================================
+        /* 
+         * ملاحظة تقنية مهمة: 
+         * تم استخدام <br> بدلاً من \n داخل الأزرار لضمان عدم حدوث كسر برمجي في الـ HTML.
+         */
+        const lessonData = [
+            // ---------- الحصة الأولى ----------
+            {
+                time: 0,
+                html: `
+                    <div class="hero-section">
+                        <div class="hero-icon">🕌</div>
+                        <h1 class="hero-title">الْمَجَالِسُ وَآدَابُهَا</h1>
+                        <p style="font-size: 1.5rem; color: var(--text-gray); margin-bottom: 30px;">وحدة العبادات | الصف السابع (الحصة الأولى)</p>
+                        
+                        <div class="card" style="text-align: right; max-width: 800px; margin: auto; font-size: 1.2rem; line-height: 2;">
+                            <h3>👋 أهلاً بك في رحلتنا:</h3>
+                            <p>الإنسان كائن اجتماعي بطبعه، ويصعب عليه العيش بمعزل عن الناس، فهو يأنس بالتواصل معهم ومجالستهم. ولذلك رغّب الإسلام في عقد مجالس الخير والصلح لتقوية أواصر المحبة في المجتمع.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>📜 ضوابط التعلم الصفي</h2>
+                    <p style="text-align:center; margin-bottom:20px;">اضغط على البطاقات لتتعرف على التزاماتنا لتحقيق النجاح:</p>
+                    <div class="grid-3">
+                        <div class="card" onclick="showModal('🎯 الالتزام', 'الالتزام بتعليمات المعلم، وإنجاز المهام في وقتها، والمحافظة على وقت الحصة، والنظام داخل الصف.')" style="cursor:pointer; text-align:center; border-right-color: var(--primary);">
+                            <div style="font-size:3rem; margin-bottom:10px;">🎯</div>
+                            <h3>الالتزام</h3>
+                        </div>
+                        <div class="card" onclick="showModal('🤝 الاحترام', 'التعامل بأدب مع المعلم والزملاء، والاستماع دون مقاطعة، واحترام آراء الآخرين.')" style="cursor:pointer; text-align:center; border-right-color: var(--success);">
+                            <div style="font-size:3rem; margin-bottom:10px;">🤝</div>
+                            <h3>الاحترام</h3>
+                        </div>
+                        <div class="card" onclick="showModal('🚀 الإقدام', 'المبادرة بالمشاركة، وطرح الأسئلة، والمحاولة دون خوف من الخطأ، والتّعاون في العمل الجماعي.')" style="cursor:pointer; text-align:center; border-right-color: var(--accent);">
+                            <div style="font-size:3rem; margin-bottom:10px;">🚀</div>
+                            <h3>الإقدام</h3>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>📖 النص القرآني والمصطلح الشرعي</h2>
+                    <div class="quran-box">
+                        <div class="quran-text">﴿ لَّا خَيْرَ فِي كَثِيرٍ مِّن نَّجْوَاهُمْ إِلَّا مَنْ أَمَرَ بِصَدَقَةٍ أَوْ مَعْرُوفٍ أَوْ إِصْلَاحٍ بَيْنَ النَّاسِ ﴾</div>
+                        <p style="font-size:1.1rem; margin-top:10px; color:#666;">[سورة النساء: 114]</p>
+                    </div>
+                    <div class="card">
+                        <h3>المصطلح الشرعي: <span style="color:var(--primary); font-size: 2rem;">الْمَجْلِسُ</span></h3>
+                        <p style="font-size:1.3rem; margin-top:10px;">وَهُوَ المَكَانُ الَّذِي يَجْتَمِعُ فِيهِ عَدَدٌ مِنَ النَّاسِ، وَيُعْقَدُ فِي أَمَاكِنِ الضِّيَافَةِ، أَوْ فِي الدَّوَاوِينِ الرَّسْمِيَّةِ، مِنْ أَجْلِ مُنَاقَشَةِ أُمُورِ حَيَاتِهِمْ، أَوْ لِلتَّوَاصُلِ وَالتَّزَاوُرِ.</p>
+                    </div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>🎯 أهداف الحصة الأولى ومعايير النجاح</h2>
+                    <div class="card">
+                        <h3 style="margin-bottom:20px; line-height:1.8;">في هذه الحصة سأكون قادراً على أن:<br>1. أُبَيِّنَ أَنْوَاعَ الْمَجَالِسِ.<br>2. أُمَيِّزَ بَيْنَ الْجَلِيسِ الصَّالِحِ وَجَلِيسِ السُّوءِ.</h3>
+                        <div class="grid-3">
+                            <div class="level-card lvl-bronze">
+                                <h3>🥉 برونزي (تذكر)</h3>
+                                <p>يعدد أنواع المجالس مع ذكر أمثلة، ويذكر صفات الجليس.</p>
+                            </div>
+                            <div class="level-card lvl-silver">
+                                <h3>🥈 فضي (فهم)</h3>
+                                <p>يقارن بين المجالس العامة والخاصة، وبين الجليس الصالح والسيء.</p>
+                            </div>
+                            <div class="level-card lvl-gold">
+                                <h3>🥇 ذهبي (تحليل)</h3>
+                                <p>يستنتج أثر المجالس النافعة واختيار الصاحب على تماسك المجتمع.</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>⚡ نشاط التعلم القبلي (اختبار سريع)</h2>
+                    <div class="card">
+                        <p style="font-size: 1.3rem; margin-bottom:20px; font-weight:bold;">أي من الأماكن التالية يُصنف على أنه "مجلس عام" مفتوح للناس؟</p>
+                        <button class="option-btn" onclick="handleAnswer(this, false)">مجلس العائلة في المنزل (غرفة الجلوس)</button>
+                        <button class="option-btn" onclick="handleAnswer(this, true)">المساجد، المصليات، وقاعات الاحتفالات</button>
+                        <button class="option-btn" onclick="handleAnswer(this, false)">السيارة الخاصة أثناء السفر</button>
+                        
+                        <div class="teacher-note">الهدف من النشاط: كشف المعرفة السابقة للطلاب حول مفهوم "العام" (المتاح للجميع) و"الخاص" (المقيد بإذن). الإجابة الصحيحة هي المساجد.</div>
+                    </div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>💡 نشاط التهيئة الحافزة (تفكير ناقد)</h2>
+                    <div class="card" style="text-align:center;">
+                        <div style="font-size: 6rem; margin-bottom:15px;">📱😶</div>
+                        <p style="font-size: 1.4rem; font-weight:bold; color:var(--danger); margin-bottom:20px;">يُلاحظ في كثير من الزيارات والاجتماعات انشغال معظم الحضور بهواتفهم الذكية عن تبادل الحديث مع الناس الذين يجلسون معهم!</p>
+                        <textarea placeholder="ما رأيك في هذا السلوك؟ وما الذي يجب على المسلم مراعاته؟"></textarea>
+                        <button class="btn btn-main" style="margin-top:15px;" onclick="showModal('الاستنتاج السليم', 'هذا تصرف غير لائق يتنافى مع أدب المجلس.<br><br> يجب التحلي بآداب المجلس وعدم الانشغال عن من أجالسه إظهاراً للاحترام والتقدير.')">تحقق من التوجيه الصحيح</button>
+                    </div>
+                `
+            },
+            {
+                time: 10,
+                html: `
+                    <h2>🏢 نشاط جماعي (1): أنواع المجالس</h2>
+                    <div class="card">
+                        <p style="font-size:1.2rem; margin-bottom:15px;">تنقسم المجالس إلى: <strong>مجالس عامة</strong> (تُعقد في الأماكن العامة ويدعى لها الناس جميعاً)، و <strong>مجالس خاصة</strong> (تُعقد في أماكن الضيافة لعدد معين يربطهم رابط واحد كالعائلات).</p>
+                        
+                        <h3 style="margin:20px 0;">👇 اختر التحدي المناسب لمجموعتك:</h3>
+                        <div class="grid-3">
+                            <div class="level-card lvl-bronze" onclick="toggleSubContent('act1-bronze')">🥉 صنف المجالس</div>
+                            <div class="level-card lvl-silver" onclick="toggleSubContent('act1-silver')">🥈 قارن في الاستئذان</div>
+                            <div class="level-card lvl-gold" onclick="toggleSubContent('act1-gold')">🥇 استنتج الأثر</div>
+                        </div>
+                        
+                        <div id="act1-bronze" class="sub-content">
+                            <strong>صنف: (قاعة الصف - مجالس العيد - مجلس الضيافة - مجلس الاحتفال - مجالس العزاء)</strong>
+                            <textarea placeholder="المجالس العامة: ...\nالمجالس الخاصة: ..."></textarea>
+                        </div>
+                        <div id="act1-silver" class="sub-content">
+                            <strong>قارن بين المجالس العامة والخاصة من حيث (ضرورة الاستئذان قبل الدخول):</strong>
+                            <textarea placeholder="اكتب مقارنتك هنا..."></textarea>
+                        </div>
+                        <div id="act1-gold" class="sub-content">
+                            <strong>استنتج: ما هو أكبر قدر ممكن من الأمثلة على المجالس النافعة وما أثرها في تقوية أواصر المحبة؟</strong>
+                            <textarea placeholder="اكتب استنتاجك هنا..."></textarea>
+                        </div>
+
+                        <div class="teacher-note"><strong>التقييم:</strong><br>- البرونزي: عامة (الصف، العيد، الاحتفال، العزاء) / خاصة (مجلس الضيافة).<br>- الفضي: الخاصة تتطلب إذن صريح، العامة متاحة مع الالتزام بالآداب.<br>- الذهبي: أثرها نشر الألفة وحل المشكلات وتعزيز الترابط المجتمعي.</div>
+                    </div>
+                `
+            },
+            {
+                time: 10,
+                html: `
+                    <h2>🤝 نشاط جماعي (2): اختيار الجليس</h2>
+                    <div class="card">
+                        <p class="hadith-text">قَالَ ﷺ: «الْمَرْءُ عَلَى دِينِ خَلِيلِهِ، فَلْيَنْظُرْ أَحَدُكُمْ مَنْ يُخَالِلُ».</p>
+                        <p style="font-size:1.2rem; margin-bottom:15px;">يختلف الناس في طرق اختيار الصاحب، والإنسان يتأثر بأصحابه سلباً أو إيجاباً.</p>
+                        
+                        <h3>بالتعاون مع مجموعتك (مستوى فضي/ذهبي)، فرّق بين الجليس الصالح وجليس السوء:</h3>
+                        <div style="overflow-x:auto;">
+                            <table>
+                                <tr><th>وجه المقارنة</th><th>الجليس الصالح</th><th>جليس السوء</th></tr>
+                                <tr><td>صفاته الأساسية</td><td><input type="text" placeholder="..."></td><td><input type="text" placeholder="..."></td></tr>
+                                <tr><td>أثَرُهُ على الفرد</td><td><input type="text" placeholder="..."></td><td><input type="text" placeholder="..."></td></tr>
+                                <tr><td>أثَرُهُ على المجتمع</td><td><input type="text" placeholder="..."></td><td><input type="text" placeholder="..."></td></tr>
+                            </table>
+                        </div>
+                        <button class="btn btn-main" style="margin-top:20px;" onclick="showModal('دليل الإجابات النموذجية', '<strong>الجليس الصالح:</strong><br>- صفاته: مؤمن وحسن الخلق.<br>- أثره على الفرد: يعينه بالثبات على دينه.<br>- أثره على المجتمع: ينشر الألفة والمحبة.<br><br><strong>جليس السوء:</strong><br>- صفاته: سيء الخلق.<br>- أثره على الفرد: يتعلم منه سوء الخلق.<br>- أثره على المجتمع: ينشر الحقد والعداوة والفرقة.')">عرض الإجابة لتقييم المجموعات</button>
+                    </div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>🏁 ختام الحصة الأولى والتقييم</h2>
+                    <div class="card">
+                        <h3>إعادة نشاط التعلم القبلي (قياس التقدم)</h3>
+                        <p style="font-size: 1.2rem; margin-bottom:15px; font-weight:bold;">ما هو الضابط الأساسي الذي حدده الإسلام لاختيار الصاحب والجليس؟</p>
+                        <button class="option-btn" onclick="handleAnswer(this, false)">أن يكون من نفس العمر والمستوى المادي.</button>
+                        <button class="option-btn" onclick="handleAnswer(this, true)">أن يكون متحلّياً بالإيمان وحُسن الخُلق.</button>
+                    </div>
+                    <div class="card" style="text-align:center; background:#EAF4F4;">
+                        <h3>التقييم الذاتي</h3>
+                        <p>إلى أي مدى فهمت أنواع المجالس وأهمية الجليس الصالح؟</p>
+                        <div style="font-size: 3rem; display:flex; justify-content:center; gap:30px; margin-top:15px;">
+                            <span style="cursor:pointer; transition:0.2s;" onclick="showModal('ممتاز!', 'أنت مستعد تماماً للحصة الثانية.')">🤩</span>
+                            <span style="cursor:pointer; transition:0.2s;" onclick="showModal('جيد', 'راجع بعض النقاط، ولا تتردد بسؤال المعلم.')">🙂</span>
+                        </div>
+                        <p style="margin-top:20px; font-weight:bold; color:var(--primary);">التهيئة للحصة القادمة: جهزوا أنفسكم لمعرفة الآداب العملية المباشرة عند الدخول والخروج من المجلس!</p>
+                    </div>
+                `
+            },
+            // ---------- شاشة الانتقال ----------
+            {
+                time: 0,
+                html: `
+                    <div class="hero-section" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color:white;">
+                        <div class="hero-icon" style="animation: pulseGlow 2s infinite;">⏳</div>
+                        <h1 class="hero-title" style="color:white;">استراحة تفكير</h1>
+                        <p style="font-size: 1.5rem; margin-top: 20px;">انتهت الحصة الأولى بنجاح.<br>في الحصة الثانية سنغوص في أعماق السلوكيات وآداب المجلس العمليّة.</p>
+                    </div>
+                `
+            },
+            // ---------- الحصة الثانية ----------
+            {
+                time: 5,
+                html: `
+                    <div class="hero-section">
+                        <div class="hero-icon">🚪</div>
+                        <h1 class="hero-title">الْمَجَالِسُ وَآدَابُهَا</h1>
+                        <p style="font-size: 1.5rem; color: var(--text-gray);">وحدة العبادات | الصف السابع (الحصة الثانية)</p>
+                    </div>
+                    <div class="teacher-note">يرجى تذكير الطلاب سريعاً بضوابط التعلم (الالتزام، الاحترام، الإقدام) قبل البدء.</div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>📖 النص القرآني وأهداف الحصة</h2>
+                    <div class="quran-box">
+                        <div class="quran-text">﴿ يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا قِيلَ لَكُمْ تَفَسَّحُوا فِي الْمَجَالِسِ فَافْسَحُوا يَفْسَحِ اللَّهُ لَكُمْ ﴾</div>
+                        <p style="font-size:1.1rem; margin-top:10px; color:#666;">[سورة المجادلة: 11]</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom:15px;">أهداف الحصة ومعاييرها (برونزي، فضي، ذهبي):</h3>
+                        <p style="font-size:1.2rem; line-height:2;">
+                            1. <strong>أُوَضِّحَ</strong> آدَابَ الْمَجْلِسِ (عند الدخول، الجلوس، الخروج).<br>
+                            2. <strong>أَسْتَنْبِطَ</strong> ثَمَرَاتِ التَّأَدُّبِ بآداب المجلس.<br>
+                            3. <strong>أُسَمِّعَ</strong> دُعَاءَ كَفَّارَةِ الْمَجْلِسِ.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>⚡ التعلم القبلي للحصة الثانية</h2>
+                    <div class="card">
+                        <p style="font-size: 1.3rem; margin-bottom:20px; font-weight:bold;">دخلت قاعة مليئة بالناس، ما هو أول تصرف صحيح يجب أن تقوم به؟</p>
+                        <button class="option-btn" onclick="handleAnswer(this, false)">أبحث عن مكان في الأمام وأطلب من شخص أصغر أن يقوم لي.</button>
+                        <button class="option-btn" onclick="handleAnswer(this, true)">ألقي السلام بصوت واضح وأجلس حيث ينتهي بي المجلس.</button>
+                        <button class="option-btn" onclick="handleAnswer(this, false)">أجلس مباشرة بين شخصين يتحدثان لتوفير المساحة.</button>
+                        <div class="teacher-note">هذا النشاط يهيئ الطلاب لموضوع "آداب الدخول والجلوس".</div>
+                    </div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>💡 التهيئة الحافزة (مهارة النقد)</h2>
+                    <div class="card">
+                        <h3 style="color:var(--danger); margin-bottom:15px;">أتأمل وأنقد المواقف التالية:</h3>
+                        <div style="background:#F8F9FA; padding:20px; border-radius:10px; border-right:4px solid var(--danger); margin-bottom:15px;">
+                            <strong>الموقف 1:</strong> دخلت طالبة قاعة الدرس متأخرة، فأخذت تصافح زميلاتها أثناء شرح المعلمة.
+                            <textarea placeholder="رأيك والتعليل..."></textarea>
+                        </div>
+                        <div style="background:#F8F9FA; padding:20px; border-radius:10px; border-right:4px solid var(--danger);">
+                            <strong>الموقف 2:</strong> ذهب رجل لزيارة جاره المريض مساءً دون موعد مُسبق، وأطال الجلوس.
+                            <textarea placeholder="رأيك والتعليل..."></textarea>
+                        </div>
+                        <button class="btn btn-main" style="margin-top:20px;" onclick="showModal('التوجيه والنقد الصحيح', '<strong>الموقف 1:</strong><br>تصرف خاطئ، عليها الاكتفاء بإلقاء السلام بصوت مناسب حفظاً لوقت الحصة.<br><br><strong>الموقف 2:</strong><br>خطأ، الأصل أن تكون الزيارة بموعد سابق مع التخفيف وعدم الإطالة مراعاة لحالة المريض.')">عرض التوجيه الصحيح</button>
+                    </div>
+                `
+            },
+            {
+                time: 10,
+                html: `
+                    <h2>🔍 نشاط جماعي (1): آداب المجلس (مستويات)</h2>
+                    <div class="card">
+                        <p style="font-size:1.2rem; margin-bottom:20px;">حصر الإسلام آداب المجالس في 4 مراحل: (الدخول، الجلوس، أثناء المجلس، الخروج).</p>
+                        
+                        <div class="grid-3">
+                            <div class="level-card lvl-bronze" onclick="toggleSubContent('act2-bronze')">🥉 استدل (تذكر)</div>
+                            <div class="level-card lvl-silver" onclick="toggleSubContent('act2-silver')">🥈 ابدِ رأيك (فهم)</div>
+                            <div class="level-card lvl-gold" onclick="toggleSubContent('act2-gold')">🥇 استنتج (تحليل)</div>
+                        </div>
+
+                        <div id="act2-bronze" class="sub-content">
+                            <strong>استدل على الآداب من خلال المواقف:</strong>
+                            <p>1. ما هو التصرف الصحيح إذا لم تجد مكاناً إلا بين شخصين؟ <input type="text"></p>
+                            <p>2. ما هو الذوق العام عند التثاؤب في المجلس؟ <input type="text"></p>
+                        </div>
+                        
+                        <div id="act2-silver" class="sub-content">
+                            <strong>أبدي رأياً مع التعليل:</strong>
+                            <p>«يمنع بعض الناس أبناءهم من مخالطة الكبار في المجالس».</p>
+                            <textarea placeholder="اكتب رأيك والتعليل التربوي..."></textarea>
+                        </div>
+
+                        <div id="act2-gold" class="sub-content">
+                            <strong>استنتج الفائدة التي تعود على الفرد من الالتزام بـ:</strong>
+                            <p>1. عدم الإكثار من الضحك: <input type="text"></p>
+                            <p>2. ترك الجدال والمخاصمة: <input type="text"></p>
+                        </div>
+
+                        <div class="teacher-note">
+                            - البرونزي: 1. لا أجلس إلا بإذنهما. 2. وضع اليد وكتم التثاؤب.<br>
+                            - الفضي: خطأ تربوي، لابد من تعويد الأبناء الجلوس مع الكبار لتعلم السنع الإماراتي وحسن التعامل.<br>
+                            - الذهبي: 1. رقة القلب. 2. المحبة وبقاء الألفة.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                time: 10,
+                html: `
+                    <h2>⚠️ نشاط جماعي (2): آفات المجالس (تطبيق وابتكار)</h2>
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #ddd; padding-bottom:10px; margin-bottom:15px;">
+                            <h3 style="color:var(--danger);">ظاهرة "نقل الإشاعات"</h3>
+                            <span style="font-size:2.5rem;">🤫</span>
+                        </div>
+                        <p style="font-size:1.2rem; margin-bottom:15px;">بالتعاون مع مجموعتك، أتوقع النتائج السلبية لظاهرة نقل الإشاعات في المجالس، وأقترح الحلول المناسبة لعلاجها.</p>
+                        
+                        <table>
+                            <tr><th>النتائج السلبية على الأفراد والمجتمع</th><th>الحلول المقترحة لعلاجها</th></tr>
+                            <tr><td><input type="text" placeholder="النتيجة 1..."></td><td><input type="text" placeholder="الحل 1..."></td></tr>
+                            <tr><td><input type="text" placeholder="النتيجة 2..."></td><td><input type="text" placeholder="الحل 2..."></td></tr>
+                        </table>
+                        <button class="btn btn-main" style="margin-top:20px;" onclick="showModal('التحليل النموذجي', '<strong>النتائج السلبية:</strong><br>- انتشار سوء الظن وفقدان الثقة.<br>- العداوة والكراهية.<br>- تفرق المجتمع وتفككه.<br><br><strong>الحلول المقترحة:</strong><br>- التأكد من صحة الخبر قبل نقله.<br>- عدم نقل الأخبار السيئة.<br>- التدخل بالحسنى لمنع المتحدث من الاستمرار في الغيبة والنميمة.')">عرض التحليل النموذجي</button>
+                    </div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>🇦🇪 الهوية الوطنية وكفارة المجلس</h2>
+                    <div class="card" style="border-right-color: var(--success); background: #F0FFF4;">
+                        <h3 style="color:var(--success); margin-bottom:15px;">السنع الإماراتي والمجالس:</h3>
+                        <p style="font-size:1.2rem; line-height:1.8;">نظّم الإسلام أمور المجالس لبناء مجتمع متسامح. وفي دولة الإمارات، تُعد المجالس موروثاً ثقافياً (السنع الإماراتي) المستمد من الإسلام، وهو يمثل هويتنا الوطنية ويربي أبناءنا على احترام الكبير وحسن الاستماع.</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom:15px;">رابعاً: الخروج من المجلس (الهدف الثالث):</h3>
+                        <div class="hadith-text" style="text-align:center; font-size: 1.6rem; padding: 20px;">
+                            «سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ»
+                        </div>
+                        <button class="btn btn-start" style="width:100%; margin-top:15px;" onclick="playSound('success')">استمع وردد مع المعلم للحفظ 🔊</button>
+                    </div>
+                `
+            },
+            {
+                time: 5,
+                html: `
+                    <h2>📝 التقييم الختامي الشامل</h2>
+                    <div class="card">
+                        <p style="font-size: 1.3rem; margin-bottom:20px; font-weight:bold;">اقرأ المواقف التالية وحدد إن كانت صحيحة أم خاطئة (بالضغط عليها):</p>
+                        
+                        <button class="option-btn" onclick="handleAnswer(this, true)">1. ألقي السلام بصوت مسموع عند دخولي وعند خروجي من المجلس.</button>
+                        <button class="option-btn" onclick="handleAnswer(this, false)">2. أقيم أخي الصغير من مكانه في المجلس لأجلس مكانه.</button>
+                        <button class="option-btn" onclick="handleAnswer(this, true)">3. أتجنب التناجي (وهو أن يتحدث اثنان سراً ويتركوا الثالث وحده).</button>
+                    </div>
+                    
+                    <div style="text-align:center; margin-top:40px; animation: slideUp 1s ease-out;">
+                        <div style="font-size:5rem;">🎓🎉</div>
+                        <h1 style="color:var(--success); font-size:3rem; margin-top:10px;">تم إنجاز الدرس بنجاح!</h1>
+                        <p style="font-size:1.5rem; color:var(--text-gray);">بارك الله فيكم، وحفظكم ذخراً لوطنكم.</p>
+                    </div>
+                `
+            }
+        ];
+
+        // ==========================================
+        // 3. المحرك البرمجي (التوجيه والتحديث)
+        // ==========================================
+        let currentStep = 0;
+        let isTeacherMode = false;
+        let timerInterval;
+        let timeRemaining = 0;
+
+        const appContainer = document.getElementById('app');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const modalOverlay = document.getElementById('modalOverlay');
+
+        function renderScreen() {
+            appContainer.innerHTML = `<div class="screen active">${lessonData[currentStep].html}</div>`;
+            
+            // إدارة ظهور الأزرار
+            prevBtn.style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+            
+            if (currentStep === lessonData.length - 1) {
+                nextBtn.style.display = 'none'; 
+            } else if (currentStep === 9) { 
+                nextBtn.style.display = 'inline-flex';
+                nextBtn.innerHTML = 'ابدأ الحصة الثانية 🚀';
+                nextBtn.className = 'btn btn-start';
+            } else if (currentStep === 0) {
+                nextBtn.style.display = 'inline-flex';
+                nextBtn.innerHTML = 'ابدأ الحصة الأولى 🚀';
+                nextBtn.className = 'btn btn-start';
+            } else {
+                nextBtn.style.display = 'inline-flex';
+                nextBtn.innerHTML = 'التالي ➡️';
+                nextBtn.className = 'btn btn-main';
+            }
+
+            // تحديث شريط التقدم
+            let progressPercent = ((currentStep + 1) / lessonData.length) * 100;
+            progressBar.style.width = progressPercent + '%';
+
+            // إعداد المؤقت
+            clearInterval(timerInterval);
+            timeRemaining = lessonData[currentStep].time * 60;
+            if(timeRemaining > 0) {
+                updateTimer();
+                timerInterval = setInterval(countdown, 1000);
+            } else {
+                timeDisplay.innerText = "--:--";
+                timeDisplay.style.color = "var(--primary)";
+            }
+
+            // تفعيل وضع المعلم
+            if(isTeacherMode) {
+                document.body.classList.add('teacher-mode');
+            }
+        }
+
+        function navigate(direction) {
+            playSound('click');
+            currentStep += direction;
+            if(currentStep < 0) currentStep = 0;
+            if(currentStep >= lessonData.length) currentStep = lessonData.length - 1;
+            renderScreen();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function toggleMode() {
+            playSound('click');
+            isTeacherMode = !isTeacherMode;
+            const btn = document.getElementById('modeBtn');
+            if(isTeacherMode) {
+                document.body.classList.add('teacher-mode');
+                btn.classList.add('active');
+                btn.innerHTML = '👁️ إخفاء أدلة المعلم';
+            } else {
+                document.body.classList.remove('teacher-mode');
+                btn.classList.remove('active');
+                btn.innerHTML = '👨‍🎓 تبديل لوضع المعلم';
+            }
+        }
+
+        // دالة كشف المحتوى الفرعي (تم حل مشكلة التداخل هنا)
+        function toggleSubContent(id) {
+            playSound('click');
+            const el = document.getElementById(id);
+            // البحث عن العناصر الإخوة وإخفائها
+            const parent = el.parentElement;
+            const siblings = parent.querySelectorAll('.sub-content');
+            siblings.forEach(s => s.classList.remove('active'));
+            // إظهار العنصر المطلوب
+            el.classList.add('active');
+        }
+
+        function handleAnswer(btn, isCorrect) {
+            Array.from(btn.parentElement.children).forEach(child => {
+                if(child.classList.contains('option-btn')) {
+                    child.classList.remove('correct', 'wrong');
+                }
+            });
+            
+            if(isCorrect) {
+                playSound('success');
+                btn.classList.add('correct');
+                if(!btn.innerHTML.startsWith('✅')) btn.innerHTML = '✅ ' + btn.innerHTML;
+            } else {
+                playSound('error');
+                btn.classList.add('wrong');
+                if(!btn.innerHTML.startsWith('❌')) btn.innerHTML = '❌ ' + btn.innerHTML;
+            }
+            btn.onclick = null;
+        }
+
+        // دالة إظهار النوافذ التفاعلية (تم استخدام innerHTML لدعم الفواصل <br>)
+        function showModal(title, htmlContent) {
+            playSound('click');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalText').innerHTML = htmlContent;
+            modalOverlay.classList.add('active');
+        }
+
+        function closeModal() {
+            playSound('click');
+            modalOverlay.classList.remove('active');
+        }
+
+        modalOverlay.addEventListener('click', function(e) {
+            if(e.target === modalOverlay) closeModal();
+        });
+
+        function countdown() {
+            if (timeRemaining > 0) {
+                timeRemaining--;
+                updateTimer();
+            } else {
+                clearInterval(timerInterval);
+                timeDisplay.style.color = "var(--danger)";
+                playSound('error'); 
+            }
+        }
+
+        function updateTimer() {
+            const m = Math.floor(timeRemaining / 60);
+            const s = timeRemaining % 60;
+            const mStr = m < 10 ? '0' + m : m;
+            const sStr = s < 10 ? '0' + s : s;
+            
+            timeDisplay.innerText = mStr + ':' + sStr;
+            timeDisplay.style.color = timeRemaining < 60 ? "var(--danger)" : "var(--primary)";
+        }
+
+        window.onload = function() {
+            renderScreen();
+            document.body.addEventListener('click', function initAudio() {
+                if(audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                document.body.removeEventListener('click', initAudio);
+            }, {once: true});
+        };
+    </script>
+</body>
+</html>
